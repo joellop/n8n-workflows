@@ -1,0 +1,227 @@
+{
+  "name": "Tutorial",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Formulario basico",
+        "formDescription": "Formulario para enviar un correo customizable",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre",
+              "placeholder": "escribe tu nombre",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Apellido",
+              "placeholder": "Escribe tu apellido",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Correo electronico",
+              "fieldType": "email",
+              "placeholder": "correo@tudominio.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "¿Cuál es tu presupuesto?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "menos de $10,000"
+                  },
+                  {
+                    "option": "entre $10,000 y $20,000"
+                  },
+                  {
+                    "option": "más de $20,000"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "¿Qué tipo de automatización requieres?",
+              "fieldType": "textarea",
+              "placeholder": "Escriba lo que requiere",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -272,
+        -32
+      ],
+      "id": "16e6ed2e-540c-4ae9-a8bc-0089bf8c9b49",
+      "name": "Formulario",
+      "webhookId": "092f3ce1-d14b-4ee5-9ddd-e53b22798850"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-nano",
+          "mode": "list",
+          "cachedResultName": "GPT-5-NANO"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Debes crear un correo electronico con intención de agendar una reunión con un cliente cuyos datos hemos recogido a través de un formulario.\n\nLos datos de entrada son los siguiente:\n\nNombre: {{ $json.Nombre }}\nApellido: {{ $json.Apellido }}\nNecesidad: {{ $json['¿Qué tipo de automatización requieres?'] }}\n\nejemplo de correo electrónico utilizado como referencia no la uses como guía absoluta.\n\n------------------------------------------\n\nEjemplo de correo electrónico. El saludo déjalo con mi nombre simpre y el puesto exactamente el mismo.\n\nHola 'Nombre'\n\nMe complace enormemente que deposites tu confianza en SOLTEK. 'Texto peersonalizado persuasivo con intención de agendar relacionando con la 'necesidad''\n\nPuedes agendar una cita conmigo en el siguiente enlace:\n\nhttps://cal.com/joel-lopez-dlew63/15min?overlayCalendar=true\n\nSaludos, Joel de SOLTEK\n\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -80,
+        -224
+      ],
+      "id": "3e5e848d-e537-4e44-87ef-ceac5f2ed0e9",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "b3WS33H2PaAeJnMb",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "joel_blg@outlook.com",
+        "subject": "={{ $json.asunto }}",
+        "message": "={{ $json.cuerpo }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        32,
+        160
+      ],
+      "id": "1d361eeb-962e-4866-89b2-f684304f2eb2",
+      "name": "Send a message",
+      "webhookId": "b4d4e0fa-a449-4ddd-9556-b54f79beb43d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Wp3g5iEPl7S5meIH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-pro",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-pro"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Regresa exclusivamente un JSON válido con el siguiente formato:\n\n{\n  \"asunto\": \"Texto corto y persuasivo que resuma el motivo del correo\",\n  \"cuerpo\": \"Texto completo del correo electrónico con intención de agendar la reunión\"\n}\n\nNo incluyas explicaciones, texto adicional, markdown, ni ```json.\n\n---\n\nDebes crear un correo electrónico con intención de agendar una reunión con un cliente cuyos datos hemos recogido a través de un formulario.\n\nDatos de entrada: \n- Nombre: {{ $json.Nombre }} \n- Apellido: {{ $json.Apellido }} \n- Necesidad: {{ $json['¿Qué tipo de automatización requieres?'] }}\n\nEjemplo de correo electrónico (no lo uses como guía literal, solo como referencia de tono):\n\n------------------------------------------\nEjemplo de correo electrónico. El saludo déjalo con mi nombre siempre y el puesto exactamente el mismo.\n\nHola 'Nombre'\n\nMe complace enormemente que deposites tu confianza en SOLTEK. 'Texto persuasivo relacionado con la 'necesidad''\n\nPuedes agendar una cita conmigo en el siguiente enlace:\nhttps://cal.com/joel-lopez-dlew63/15min?overlayCalendar=true\n\nSaludos, \nJoel de SOLTEK\n------------------------------------------\n\nRegresa solo el JSON con los campos \"asunto\" y \"cuerpo\" completos.\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -32
+      ],
+      "id": "09dc77f9-2f10-4f7d-a068-96bdf3dd49ec",
+      "name": "agente_custom",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "notesInFlow": false,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Vw3ba5TOhpjrZKpF",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtenemos el texto que devuelve Gemini\nlet rawText = $input.first().json.content.parts[0].text;\n\n// Limpiamos los backticks ```json y ```\nrawText = rawText.replace(/```json|```/g, '').trim();\n\n// Parseamos el texto limpio a JSON\nlet parsed;\ntry {\n  parsed = JSON.parse(rawText);\n} catch (error) {\n  throw new Error(\"No se pudo parsear el JSON: \" + error.message);\n}\n\n// Retornamos en el formato que n8n pueda usar directamente\nreturn [\n  {\n    json: parsed\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        160
+      ],
+      "id": "876b13c6-5e31-4d27-bd0e-90ecc6a9d644",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Formulario": {
+      "main": [
+        [
+          {
+            "node": "agente_custom",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        []
+      ]
+    },
+    "agente_custom": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3d1f3598-8c1b-4341-a58c-05796cb3075e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2fdc45e2c24ca38c65e3025a720ef30855ce3fa6cda0df41edd3bd4541333495"
+  },
+  "id": "uCU04gxiHTp0bGGn",
+  "tags": [
+    {
+      "createdAt": "2025-10-04T00:51:35.081Z",
+      "updatedAt": "2025-10-04T00:51:35.081Z",
+      "id": "tv75rxmlYhqUcl8o",
+      "name": "Pruebas"
+    }
+  ]
+}
